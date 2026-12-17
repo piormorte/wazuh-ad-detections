@@ -29,7 +29,9 @@ wait_for_analysisd() {
 }
 
 echo "Starting $IMAGE"
-docker run -d --name "$NAME" "$IMAGE" >/dev/null
+# analysisd raises its open-file limit to 458752 at start and logs an ERROR
+# when it cannot (the GitHub runner default is lower), so allow it up front.
+docker run -d --ulimit nofile=458752:458752 --name "$NAME" "$IMAGE" >/dev/null
 wait_for_analysisd
 
 docker cp "$ROOT/decoders/0005-test_windows_eventchannel.xml" "$NAME:/var/ossec/ruleset/decoders/"
