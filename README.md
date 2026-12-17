@@ -4,7 +4,7 @@
 
 [![test-rules](https://github.com/piormorte/wazuh-ad-detections/actions/workflows/test-rules.yml/badge.svg)](.github/workflows/test-rules.yml)
 [![Wazuh](https://img.shields.io/badge/Wazuh-4.14-3595F9)](https://wazuh.com/)
-[![MITRE ATT&CK](https://img.shields.io/badge/MITRE%20ATT%26CK-6%20techniques-B31B1B)](#-detections)
+[![MITRE ATT&CK](https://img.shields.io/badge/MITRE%20ATT%26CK-5%20techniques-B31B1B)](#-detections)
 
 ## 🚨 Detections
 
