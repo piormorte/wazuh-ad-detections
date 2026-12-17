@@ -1,0 +1,25 @@
+name: test-rules
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pull Wazuh manager image
+        run: docker pull wazuh/wazuh-manager:4.14.11
+
+      - name: Replay test cases through wazuh-logtest
+        run: bash tools/test.sh
+
+      - name: Mutation check (every rule condition is covered by a test)
+        run: python3 tools/mutate.py

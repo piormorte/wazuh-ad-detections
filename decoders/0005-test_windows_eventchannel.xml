@@ -1,0 +1,16 @@
+<!--
+  TEST ONLY. Do not deploy this file to a real manager.
+
+  On a real manager, Windows events from the agent go through the built-in
+  windows_eventchannel decoder, which is compiled into wazuh-analysisd.
+  wazuh-logtest cannot reach that decoder, so events sent to it are never
+  decoded as Windows events. This shim decodes the same JSON with the same
+  decoder name, so the built-in Windows rules (and the rules in this repo)
+  see the same fields they see in production. tools/test.sh copies it into
+  the test container only.
+-->
+<decoder name="windows_eventchannel">
+  <type>ossec</type>
+  <prematch>^{"win":</prematch>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>

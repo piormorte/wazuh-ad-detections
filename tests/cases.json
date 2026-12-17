@@ -1,0 +1,952 @@
+{
+  "cases": [
+    {
+      "name": "kerberoast_rc4_service_ticket",
+      "events": [
+        {
+          "eventID": 4769,
+          "eventdata": {
+            "targetUserName": "alice@CORP.EXAMPLE.COM",
+            "targetDomainName": "CORP.EXAMPLE.COM",
+            "serviceName": "svc_sql",
+            "serviceSid": "S-1-5-21-1111111111-2222222222-3333333333-1105",
+            "ticketOptions": "0x40810000",
+            "ticketEncryptionType": "0x17",
+            "ipAddress": "::ffff:10.0.10.50",
+            "ipPort": "49812",
+            "status": "0x0",
+            "transmittedServices": "-"
+          }
+        }
+      ],
+      "expect": {
+        "rule": 100110,
+        "level": 10
+      }
+    },
+    {
+      "name": "kerberoast_benign_aes_ticket",
+      "events": [
+        {
+          "eventID": 4769,
+          "eventdata": {
+            "targetUserName": "alice@CORP.EXAMPLE.COM",
+            "targetDomainName": "CORP.EXAMPLE.COM",
+            "serviceName": "svc_sql",
+            "serviceSid": "S-1-5-21-1111111111-2222222222-3333333333-1105",
+            "ticketOptions": "0x40810000",
+            "ticketEncryptionType": "0x12",
+            "ipAddress": "::ffff:10.0.10.50",
+            "ipPort": "49812",
+            "status": "0x0",
+            "transmittedServices": "-"
+          }
+        }
+      ],
+      "expect": {
+        "not_rules": [
+          100110,
+          100111
+        ]
+      }
+    },
+    {
+      "name": "kerberoast_benign_rc4_computer_account",
+      "events": [
+        {
+          "eventID": 4769,
+          "eventdata": {
+            "targetUserName": "FS01$@CORP.EXAMPLE.COM",
+            "targetDomainName": "CORP.EXAMPLE.COM",
+            "serviceName": "DC01$",
+            "serviceSid": "S-1-5-21-1111111111-2222222222-3333333333-1000",
+            "ticketOptions": "0x40810000",
+            "ticketEncryptionType": "0x17",
+            "ipAddress": "::ffff:10.0.10.20",
+            "ipPort": "50110",
+            "status": "0x0",
+            "transmittedServices": "-"
+          }
+        }
+      ],
+      "expect": {
+        "not_rules": [
+          100110,
+          100111
+        ]
+      }
+    },
+    {
+      "name": "kerberoast_benign_rc4_krbtgt",
+      "events": [
+        {
+          "eventID": 4769,
+          "eventdata": {
+            "targetUserName": "alice@CORP.EXAMPLE.COM",
+            "targetDomainName": "CORP.EXAMPLE.COM",
+            "serviceName": "krbtgt",
+            "serviceSid": "S-1-5-21-1111111111-2222222222-3333333333-502",
+            "ticketOptions": "0x60810010",
+            "ticketEncryptionType": "0x17",
+            "ipAddress": "::ffff:10.0.10.50",
+            "ipPort": "49813",
+            "status": "0x0",
+            "transmittedServices": "-"
+          }
+        }
+      ],
+      "expect": {
+        "not_rules": [
+          100110,
+          100111
+        ]
+      }
+    },
+    {
+      "name": "kerberoast_burst_many_services",
+      "events": [
+        {
+          "eventID": 4769,
+          "eventdata": {
+            "targetUserName": "alice@CORP.EXAMPLE.COM",
+            "serviceName": "svc_sql",
+            "ticketEncryptionType": "0x17",
+            "ipAddress": "::ffff:10.0.10.50",
+            "status": "0x0"
+          }
+        },
+        {
+          "eventID": 4769,
+          "eventdata": {
+            "targetUserName": "alice@CORP.EXAMPLE.COM",
+            "serviceName": "svc_backup",
+            "ticketEncryptionType": "0x17",
+            "ipAddress": "::ffff:10.0.10.50",
+            "status": "0x0"
+          }
+        },
+        {
+          "eventID": 4769,
+          "eventdata": {
+            "targetUserName": "alice@CORP.EXAMPLE.COM",
+            "serviceName": "svc_web",
+            "ticketEncryptionType": "0x17",
+            "ipAddress": "::ffff:10.0.10.50",
+            "status": "0x0"
+          }
+        },
+        {
+          "eventID": 4769,
+          "eventdata": {
+            "targetUserName": "alice@CORP.EXAMPLE.COM",
+            "serviceName": "svc_report",
+            "ticketEncryptionType": "0x17",
+            "ipAddress": "::ffff:10.0.10.50",
+            "status": "0x0"
+          }
+        },
+        {
+          "eventID": 4769,
+          "eventdata": {
+            "targetUserName": "alice@CORP.EXAMPLE.COM",
+            "serviceName": "svc_crm",
+            "ticketEncryptionType": "0x17",
+            "ipAddress": "::ffff:10.0.10.50",
+            "status": "0x0"
+          }
+        }
+      ],
+      "expect": {
+        "rule": 100111,
+        "level": 13
+      }
+    },
+    {
+      "name": "kerberoast_benign_four_services",
+      "events": [
+        {
+          "eventID": 4769,
+          "eventdata": {
+            "targetUserName": "alice@CORP.EXAMPLE.COM",
+            "serviceName": "svc_sql",
+            "ticketEncryptionType": "0x17",
+            "ipAddress": "::ffff:10.0.10.50",
+            "status": "0x0"
+          }
+        },
+        {
+          "eventID": 4769,
+          "eventdata": {
+            "targetUserName": "alice@CORP.EXAMPLE.COM",
+            "serviceName": "svc_backup",
+            "ticketEncryptionType": "0x17",
+            "ipAddress": "::ffff:10.0.10.50",
+            "status": "0x0"
+          }
+        },
+        {
+          "eventID": 4769,
+          "eventdata": {
+            "targetUserName": "alice@CORP.EXAMPLE.COM",
+            "serviceName": "svc_web",
+            "ticketEncryptionType": "0x17",
+            "ipAddress": "::ffff:10.0.10.50",
+            "status": "0x0"
+          }
+        },
+        {
+          "eventID": 4769,
+          "eventdata": {
+            "targetUserName": "alice@CORP.EXAMPLE.COM",
+            "serviceName": "svc_report",
+            "ticketEncryptionType": "0x17",
+            "ipAddress": "::ffff:10.0.10.50",
+            "status": "0x0"
+          }
+        }
+      ],
+      "expect": {
+        "rule": 100110,
+        "not_rules": [
+          100111
+        ]
+      }
+    },
+    {
+      "name": "kerberoast_benign_same_service_repeated",
+      "events": [
+        {
+          "eventID": 4769,
+          "eventdata": {
+            "targetUserName": "alice@CORP.EXAMPLE.COM",
+            "serviceName": "svc_sql",
+            "ticketEncryptionType": "0x17",
+            "ipAddress": "::ffff:10.0.10.50",
+            "status": "0x0"
+          },
+          "repeat": 6
+        }
+      ],
+      "expect": {
+        "rule": 100110,
+        "not_rules": [
+          100111
+        ]
+      }
+    },
+    {
+      "name": "asrep_roast_no_preauth",
+      "events": [
+        {
+          "eventID": 4768,
+          "eventdata": {
+            "targetUserName": "svc_legacy",
+            "targetDomainName": "CORP",
+            "targetSid": "S-1-5-21-1111111111-2222222222-3333333333-1120",
+            "serviceName": "krbtgt",
+            "serviceSid": "S-1-5-21-1111111111-2222222222-3333333333-502",
+            "ticketOptions": "0x50800000",
+            "status": "0x0",
+            "ticketEncryptionType": "0x17",
+            "preAuthType": "0",
+            "ipAddress": "::ffff:10.0.10.50",
+            "ipPort": "49900"
+          }
+        }
+      ],
+      "expect": {
+        "rule": 100120,
+        "level": 10
+      }
+    },
+    {
+      "name": "asrep_benign_normal_preauth",
+      "events": [
+        {
+          "eventID": 4768,
+          "eventdata": {
+            "targetUserName": "alice",
+            "targetDomainName": "CORP",
+            "targetSid": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+            "serviceName": "krbtgt",
+            "serviceSid": "S-1-5-21-1111111111-2222222222-3333333333-502",
+            "ticketOptions": "0x40810010",
+            "status": "0x0",
+            "ticketEncryptionType": "0x12",
+            "preAuthType": "2",
+            "ipAddress": "::ffff:10.0.10.50",
+            "ipPort": "49901"
+          }
+        }
+      ],
+      "expect": {
+        "not_rules": [
+          100120
+        ]
+      }
+    },
+    {
+      "name": "dcsync_replication_by_user",
+      "events": [
+        {
+          "eventID": 4662,
+          "eventdata": {
+            "subjectUserSid": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+            "subjectUserName": "alice",
+            "subjectDomainName": "CORP",
+            "subjectLogonId": "0x5a3c1",
+            "objectServer": "DS",
+            "objectType": "%{19195a5b-6da0-11d0-afd3-00c04fd930c9}",
+            "objectName": "%{6a1d3c55-6f4e-4b2a-9c1e-2f9e1a0b7c11}",
+            "operationType": "Object Access",
+            "accessList": "%%7688",
+            "accessMask": "0x100",
+            "properties": "%%7688 {1131f6ad-9c07-11d1-f79f-00c04fc2dcd2} {19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+          }
+        }
+      ],
+      "expect": {
+        "rule": 100130,
+        "level": 14
+      }
+    },
+    {
+      "name": "dcsync_benign_domain_controller",
+      "events": [
+        {
+          "eventID": 4662,
+          "eventdata": {
+            "subjectUserSid": "S-1-5-21-1111111111-2222222222-3333333333-1001",
+            "subjectUserName": "DC02$",
+            "subjectDomainName": "CORP",
+            "subjectLogonId": "0x3e7",
+            "objectServer": "DS",
+            "objectType": "%{19195a5b-6da0-11d0-afd3-00c04fd930c9}",
+            "objectName": "%{6a1d3c55-6f4e-4b2a-9c1e-2f9e1a0b7c11}",
+            "operationType": "Object Access",
+            "accessList": "%%7688",
+            "accessMask": "0x100",
+            "properties": "%%7688 {1131f6ad-9c07-11d1-f79f-00c04fc2dcd2} {19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+          }
+        }
+      ],
+      "expect": {
+        "not_rules": [
+          100130
+        ]
+      }
+    },
+    {
+      "name": "dcsync_benign_other_property",
+      "events": [
+        {
+          "eventID": 4662,
+          "eventdata": {
+            "subjectUserSid": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+            "subjectUserName": "alice",
+            "subjectDomainName": "CORP",
+            "subjectLogonId": "0x5a3c1",
+            "objectServer": "DS",
+            "objectType": "%{bf967aba-0de6-11d0-a285-00aa003049e2}",
+            "objectName": "%{0e3b5a8c-2d7f-4c6b-8a11-5f1c3e9d2a40}",
+            "operationType": "Object Access",
+            "accessList": "%%7685",
+            "accessMask": "0x10",
+            "properties": "%%7685 {bf967a7f-0de6-11d0-a285-00aa003049e2} {bf967aba-0de6-11d0-a285-00aa003049e2}"
+          }
+        }
+      ],
+      "expect": {
+        "not_rules": [
+          100130
+        ]
+      }
+    },
+    {
+      "name": "spn_added_to_user_account",
+      "events": [
+        {
+          "eventID": 5136,
+          "eventdata": {
+            "opCorrelationID": "{2f0e8c1a-0000-0000-0000-000000000001}",
+            "appCorrelationID": "-",
+            "subjectUserSid": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+            "subjectUserName": "alice",
+            "subjectDomainName": "CORP",
+            "subjectLogonId": "0x5a3c1",
+            "dSName": "corp.example.com",
+            "dSType": "%%14676",
+            "objectDN": "CN=Bob Example,OU=Staff,DC=corp,DC=example,DC=com",
+            "objectGUID": "{0e3b5a8c-2d7f-4c6b-8a11-5f1c3e9d2a40}",
+            "objectClass": "user",
+            "attributeLDAPDisplayName": "servicePrincipalName",
+            "attributeSyntaxOID": "2.5.5.12",
+            "attributeValue": "http/fake-roast.corp.example.com",
+            "operationType": "%%14674"
+          }
+        }
+      ],
+      "expect": {
+        "rule": 100140,
+        "level": 12
+      }
+    },
+    {
+      "name": "spn_benign_computer_account",
+      "events": [
+        {
+          "eventID": 5136,
+          "eventdata": {
+            "opCorrelationID": "{2f0e8c1a-0000-0000-0000-000000000002}",
+            "appCorrelationID": "-",
+            "subjectUserSid": "S-1-5-18",
+            "subjectUserName": "FS01$",
+            "subjectDomainName": "CORP",
+            "subjectLogonId": "0x3e7",
+            "dSName": "corp.example.com",
+            "dSType": "%%14676",
+            "objectDN": "CN=FS01,OU=Servers,DC=corp,DC=example,DC=com",
+            "objectGUID": "{7c1d2e3f-0000-0000-0000-000000000003}",
+            "objectClass": "computer",
+            "attributeLDAPDisplayName": "servicePrincipalName",
+            "attributeSyntaxOID": "2.5.5.12",
+            "attributeValue": "HOST/FS01.corp.example.com",
+            "operationType": "%%14674"
+          }
+        }
+      ],
+      "expect": {
+        "not_rules": [
+          100140
+        ]
+      }
+    },
+    {
+      "name": "spn_benign_other_attribute",
+      "events": [
+        {
+          "eventID": 5136,
+          "eventdata": {
+            "opCorrelationID": "{2f0e8c1a-0000-0000-0000-000000000003}",
+            "appCorrelationID": "-",
+            "subjectUserSid": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+            "subjectUserName": "helpdesk1",
+            "subjectDomainName": "CORP",
+            "subjectLogonId": "0x5a3c1",
+            "dSName": "corp.example.com",
+            "dSType": "%%14676",
+            "objectDN": "CN=Bob Example,OU=Staff,DC=corp,DC=example,DC=com",
+            "objectGUID": "{0e3b5a8c-2d7f-4c6b-8a11-5f1c3e9d2a40}",
+            "objectClass": "user",
+            "attributeLDAPDisplayName": "telephoneNumber",
+            "attributeSyntaxOID": "2.5.5.12",
+            "attributeValue": "+1 555 0100",
+            "operationType": "%%14674"
+          }
+        }
+      ],
+      "expect": {
+        "not_rules": [
+          100140
+        ]
+      }
+    },
+    {
+      "name": "member_added_to_domain_admins",
+      "events": [
+        {
+          "eventID": 4728,
+          "eventdata": {
+            "memberName": "CN=Bob Example,OU=Staff,DC=corp,DC=example,DC=com",
+            "memberSid": "S-1-5-21-1111111111-2222222222-3333333333-1105",
+            "targetUserName": "Domain Admins",
+            "targetDomainName": "CORP",
+            "targetSid": "S-1-5-21-1111111111-2222222222-3333333333-512",
+            "subjectUserSid": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+            "subjectUserName": "alice",
+            "subjectDomainName": "CORP",
+            "subjectLogonId": "0x5a3c1",
+            "privilegeList": "-"
+          }
+        }
+      ],
+      "expect": {
+        "rule": 60159,
+        "level": 12
+      }
+    },
+    {
+      "name": "member_added_to_enterprise_admins",
+      "events": [
+        {
+          "eventID": 4756,
+          "eventdata": {
+            "memberName": "CN=Bob Example,OU=Staff,DC=corp,DC=example,DC=com",
+            "memberSid": "S-1-5-21-1111111111-2222222222-3333333333-1105",
+            "targetUserName": "Enterprise Admins",
+            "targetDomainName": "CORP",
+            "targetSid": "S-1-5-21-1111111111-2222222222-3333333333-519",
+            "subjectUserSid": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+            "subjectUserName": "alice",
+            "subjectDomainName": "CORP",
+            "subjectLogonId": "0x5a3c1",
+            "privilegeList": "-"
+          }
+        }
+      ],
+      "expect": {
+        "rule": 60167,
+        "level": 12
+      }
+    },
+    {
+      "name": "member_benign_ordinary_group",
+      "events": [
+        {
+          "eventID": 4728,
+          "eventdata": {
+            "memberName": "CN=Bob Example,OU=Staff,DC=corp,DC=example,DC=com",
+            "memberSid": "S-1-5-21-1111111111-2222222222-3333333333-1105",
+            "targetUserName": "Finance Share Readers",
+            "targetDomainName": "CORP",
+            "targetSid": "S-1-5-21-1111111111-2222222222-3333333333-1300",
+            "subjectUserSid": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+            "subjectUserName": "helpdesk1",
+            "subjectDomainName": "CORP",
+            "subjectLogonId": "0x5a3c1",
+            "privilegeList": "-"
+          }
+        }
+      ],
+      "expect": {
+        "not_rules": [
+          60159,
+          60167
+        ]
+      }
+    },
+    {
+      "name": "password_spray_kerberos_4771",
+      "events": [
+        {
+          "eventID": 4771,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "alice",
+            "serviceName": "krbtgt/CORP",
+            "status": "0x18",
+            "preAuthType": "2",
+            "ipAddress": "::ffff:10.0.10.66"
+          }
+        },
+        {
+          "eventID": 4771,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "bob",
+            "serviceName": "krbtgt/CORP",
+            "status": "0x18",
+            "preAuthType": "2",
+            "ipAddress": "::ffff:10.0.10.66"
+          }
+        },
+        {
+          "eventID": 4771,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "carol",
+            "serviceName": "krbtgt/CORP",
+            "status": "0x18",
+            "preAuthType": "2",
+            "ipAddress": "::ffff:10.0.10.66"
+          }
+        },
+        {
+          "eventID": 4771,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "dave",
+            "serviceName": "krbtgt/CORP",
+            "status": "0x18",
+            "preAuthType": "2",
+            "ipAddress": "::ffff:10.0.10.66"
+          }
+        },
+        {
+          "eventID": 4771,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "erin",
+            "serviceName": "krbtgt/CORP",
+            "status": "0x18",
+            "preAuthType": "2",
+            "ipAddress": "::ffff:10.0.10.66"
+          }
+        }
+      ],
+      "expect": {
+        "rule": 100161,
+        "level": 12
+      }
+    },
+    {
+      "name": "password_spray_ntlm_4625",
+      "events": [
+        {
+          "eventID": 4625,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "alice",
+            "targetDomainName": "CORP",
+            "status": "0xc000006d",
+            "subStatus": "0xc000006a",
+            "logonType": "3",
+            "ipAddress": "10.0.10.66",
+            "ipPort": "51000"
+          }
+        },
+        {
+          "eventID": 4625,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "bob",
+            "targetDomainName": "CORP",
+            "status": "0xc000006d",
+            "subStatus": "0xc000006a",
+            "logonType": "3",
+            "ipAddress": "10.0.10.66",
+            "ipPort": "51000"
+          }
+        },
+        {
+          "eventID": 4625,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "carol",
+            "targetDomainName": "CORP",
+            "status": "0xc000006d",
+            "subStatus": "0xc000006a",
+            "logonType": "3",
+            "ipAddress": "10.0.10.66",
+            "ipPort": "51000"
+          }
+        },
+        {
+          "eventID": 4625,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "dave",
+            "targetDomainName": "CORP",
+            "status": "0xc000006d",
+            "subStatus": "0xc000006a",
+            "logonType": "3",
+            "ipAddress": "10.0.10.66",
+            "ipPort": "51000"
+          }
+        },
+        {
+          "eventID": 4625,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "erin",
+            "targetDomainName": "CORP",
+            "status": "0xc000006d",
+            "subStatus": "0xc000006a",
+            "logonType": "3",
+            "ipAddress": "10.0.10.66",
+            "ipPort": "51000"
+          }
+        }
+      ],
+      "expect": {
+        "rule": 100160,
+        "level": 12
+      }
+    },
+    {
+      "name": "password_spray_benign_four_users",
+      "events": [
+        {
+          "eventID": 4771,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "alice",
+            "serviceName": "krbtgt/CORP",
+            "status": "0x18",
+            "preAuthType": "2",
+            "ipAddress": "::ffff:10.0.10.66"
+          }
+        },
+        {
+          "eventID": 4771,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "bob",
+            "serviceName": "krbtgt/CORP",
+            "status": "0x18",
+            "preAuthType": "2",
+            "ipAddress": "::ffff:10.0.10.66"
+          }
+        },
+        {
+          "eventID": 4771,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "carol",
+            "serviceName": "krbtgt/CORP",
+            "status": "0x18",
+            "preAuthType": "2",
+            "ipAddress": "::ffff:10.0.10.66"
+          }
+        },
+        {
+          "eventID": 4771,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "dave",
+            "serviceName": "krbtgt/CORP",
+            "status": "0x18",
+            "preAuthType": "2",
+            "ipAddress": "::ffff:10.0.10.66"
+          }
+        }
+      ],
+      "expect": {
+        "not_rules": [
+          100160,
+          100161
+        ]
+      }
+    },
+    {
+      "name": "password_spray_benign_users_from_different_sources",
+      "events": [
+        {
+          "eventID": 4625,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "alice",
+            "targetDomainName": "CORP",
+            "status": "0xc000006d",
+            "subStatus": "0xc000006a",
+            "logonType": "3",
+            "ipAddress": "10.0.20.10",
+            "ipPort": "51000"
+          }
+        },
+        {
+          "eventID": 4625,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "bob",
+            "targetDomainName": "CORP",
+            "status": "0xc000006d",
+            "subStatus": "0xc000006a",
+            "logonType": "3",
+            "ipAddress": "10.0.20.11",
+            "ipPort": "51000"
+          }
+        },
+        {
+          "eventID": 4625,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "carol",
+            "targetDomainName": "CORP",
+            "status": "0xc000006d",
+            "subStatus": "0xc000006a",
+            "logonType": "3",
+            "ipAddress": "10.0.20.12",
+            "ipPort": "51000"
+          }
+        },
+        {
+          "eventID": 4625,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "dave",
+            "targetDomainName": "CORP",
+            "status": "0xc000006d",
+            "subStatus": "0xc000006a",
+            "logonType": "3",
+            "ipAddress": "10.0.20.13",
+            "ipPort": "51000"
+          }
+        },
+        {
+          "eventID": 4625,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "erin",
+            "targetDomainName": "CORP",
+            "status": "0xc000006d",
+            "subStatus": "0xc000006a",
+            "logonType": "3",
+            "ipAddress": "10.0.20.14",
+            "ipPort": "51000"
+          }
+        },
+        {
+          "eventID": 4625,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "frank",
+            "targetDomainName": "CORP",
+            "status": "0xc000006d",
+            "subStatus": "0xc000006a",
+            "logonType": "3",
+            "ipAddress": "10.0.20.15",
+            "ipPort": "51000"
+          }
+        }
+      ],
+      "expect": {
+        "not_rules": [
+          100160,
+          100161
+        ]
+      }
+    },
+    {
+      "name": "password_spray_single_failure",
+      "events": [
+        {
+          "eventID": 4771,
+          "failure": true,
+          "eventdata": {
+            "targetUserName": "alice",
+            "serviceName": "krbtgt/CORP",
+            "status": "0x18",
+            "preAuthType": "2",
+            "ipAddress": "::ffff:10.0.10.66"
+          }
+        }
+      ],
+      "expect": {
+        "rule": 60104,
+        "not_rules": [
+          100160,
+          100161
+        ]
+      }
+    },
+    {
+      "name": "password_spray_benign_one_user_retrying",
+      "events": [
+        {
+          "eventID": 4771,
+          "failure": true,
+          "repeat": 8,
+          "eventdata": {
+            "targetUserName": "alice",
+            "serviceName": "krbtgt/CORP",
+            "status": "0x18",
+            "preAuthType": "2",
+            "ipAddress": "::ffff:10.0.10.66"
+          }
+        }
+      ],
+      "expect": {
+        "not_rules": [
+          100160,
+          100161
+        ]
+      }
+    },
+    {
+      "name": "pass_the_hash_new_credentials_logon",
+      "events": [
+        {
+          "eventID": 4624,
+          "eventdata": {
+            "subjectUserSid": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+            "subjectUserName": "alice",
+            "subjectDomainName": "CORP",
+            "subjectLogonId": "0x5a3c1",
+            "targetUserSid": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+            "targetUserName": "alice",
+            "targetDomainName": "CORP",
+            "targetLogonId": "0x8f2a1",
+            "logonType": "9",
+            "logonProcessName": "seclogo",
+            "authenticationPackageName": "Negotiate",
+            "workstationName": "-",
+            "logonGuid": "{00000000-0000-0000-0000-000000000000}",
+            "processName": "C:\\Windows\\System32\\svchost.exe",
+            "ipAddress": "::1",
+            "ipPort": "0",
+            "targetOutboundUserName": "administrator",
+            "targetOutboundDomainName": "CORP"
+          }
+        }
+      ],
+      "expect": {
+        "rule": 100170,
+        "level": 10
+      }
+    },
+    {
+      "name": "pass_the_hash_benign_interactive_logon",
+      "events": [
+        {
+          "eventID": 4624,
+          "eventdata": {
+            "subjectUserSid": "S-1-5-18",
+            "subjectUserName": "WS01$",
+            "subjectDomainName": "CORP",
+            "subjectLogonId": "0x3e7",
+            "targetUserSid": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+            "targetUserName": "alice",
+            "targetDomainName": "CORP",
+            "targetLogonId": "0x8f2a2",
+            "logonType": "2",
+            "logonProcessName": "User32",
+            "authenticationPackageName": "Negotiate",
+            "workstationName": "WS01",
+            "logonGuid": "{00000000-0000-0000-0000-000000000000}",
+            "processName": "C:\\Windows\\System32\\svchost.exe",
+            "ipAddress": "127.0.0.1",
+            "ipPort": "0"
+          }
+        }
+      ],
+      "expect": {
+        "not_rules": [
+          100170
+        ]
+      }
+    },
+    {
+      "name": "pass_the_hash_condition_other_logon_type_synthetic",
+      "events": [
+        {
+          "eventID": 4624,
+          "eventdata": {
+            "subjectUserSid": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+            "subjectUserName": "alice",
+            "subjectDomainName": "CORP",
+            "subjectLogonId": "0x5a3c1",
+            "targetUserSid": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+            "targetUserName": "alice",
+            "targetDomainName": "CORP",
+            "targetLogonId": "0x8f2a1",
+            "logonType": "11",
+            "logonProcessName": "seclogo",
+            "authenticationPackageName": "Negotiate",
+            "workstationName": "-",
+            "logonGuid": "{00000000-0000-0000-0000-000000000000}",
+            "processName": "C:\\Windows\\System32\\svchost.exe",
+            "ipAddress": "::1",
+            "ipPort": "0"
+          }
+        }
+      ],
+      "expect": {
+        "not_rules": [
+          100170
+        ]
+      },
+      "note": "Synthetic: same event as the attack but logon type 11. Type 2 never reaches rule 100170 (built-in 60118 takes it), so this case is what checks the logonType condition."
+    }
+  ]
+}

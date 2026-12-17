@@ -1,0 +1,143 @@
+<!--
+  Active Directory attack detections for Wazuh 4.14 (Windows Security log of a
+  domain controller, collected by the Wazuh agent through EventChannel).
+
+  Each rule is a child of the built-in rule its event reaches first. Those
+  parents were found by replaying the samples in tests/cases.json through
+  wazuh-logtest (tools/test.sh), not guessed:
+    4769 (TGS request)        -> 60106 / 92651
+    4768, 4662                -> 60103
+    5136 (DS object modified) -> 60229
+    4624                      -> 60106 / 67022
+    4771 (Kerberos failure)   -> 60104
+    4625 (logon failure)      -> 60104 > 60105 > 60122
+  Custom rule IDs: 100110-100199.
+
+  The file name has no number on purpose: Wazuh loads rule files in name
+  order, and a name like 0910-... loads before 0955-WEF-baseline_rules.xml,
+  where parent 67022 is defined.
+-->
+<group name="windows,active_directory,">
+
+  <!-- Kerberoasting: a service ticket for a user-run service, encrypted with RC4.
+       AES is the default on modern domains; tools like Rubeus/Impacket ask for
+       RC4 because it cracks much faster offline. Computer accounts ($) and
+       krbtgt are excluded: their RC4 tickets are not crackable targets. -->
+  <rule id="100110" level="10">
+    <if_sid>60106, 92651</if_sid>
+    <field name="win.system.eventID">^4769$</field>
+    <field name="win.eventdata.ticketEncryptionType">^0x17$</field>
+    <field name="win.eventdata.status">^0x0$</field>
+    <field name="win.eventdata.serviceName" type="pcre2" negate="yes">(?i)\$$|^krbtgt$</field>
+    <description>Possible Kerberoasting: RC4 service ticket for $(win.eventdata.serviceName) requested by $(win.eventdata.targetUserName) from $(win.eventdata.ipAddress)</description>
+    <mitre>
+      <id>T1558.003</id>
+    </mitre>
+    <group>kerberoasting,attack.credential_access,</group>
+  </rule>
+
+  <!-- Same source asking for RC4 tickets for 5 different services in 2 minutes:
+       a user rarely needs that many services at once, a roasting tool does. -->
+  <rule id="100111" level="13" frequency="5" timeframe="120">
+    <if_matched_sid>100110</if_matched_sid>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <different_field>win.eventdata.serviceName</different_field>
+    <description>Kerberoasting: RC4 tickets for several services from $(win.eventdata.ipAddress) in 2 minutes</description>
+    <mitre>
+      <id>T1558.003</id>
+    </mitre>
+    <group>kerberoasting,attack.credential_access,</group>
+  </rule>
+
+  <!-- AS-REP roasting: a TGT issued without pre-authentication (PreAuthType 0).
+       Only accounts with "Do not require Kerberos preauthentication" can get
+       one, and the reply can be cracked offline. -->
+  <rule id="100120" level="10">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4768$</field>
+    <field name="win.eventdata.preAuthType">^0$</field>
+    <field name="win.eventdata.status">^0x0$</field>
+    <description>Possible AS-REP roasting: TGT for $(win.eventdata.targetUserName) issued without pre-authentication to $(win.eventdata.ipAddress)</description>
+    <mitre>
+      <id>T1558.004</id>
+    </mitre>
+    <group>asrep_roasting,attack.credential_access,</group>
+  </rule>
+
+  <!-- DCSync: directory replication rights used by an account that is not a
+       domain controller. Needs "Audit Directory Service Access" with a SACL on
+       the domain object. GUIDs: DS-Replication-Get-Changes-All and
+       DS-Replication-Get-Changes-In-Filtered-Set. -->
+  <rule id="100130" level="14">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4662$</field>
+    <field name="win.eventdata.properties" type="pcre2">(?i)1131f6ad-9c07-11d1-f79f-00c04fc2dcd2|89e95b76-444d-4c62-991a-0facbeda640c</field>
+    <field name="win.eventdata.subjectUserName" type="pcre2" negate="yes">\$$</field>
+    <description>Possible DCSync: $(win.eventdata.subjectDomainName)\$(win.eventdata.subjectUserName) used directory replication rights</description>
+    <mitre>
+      <id>T1003.006</id>
+    </mitre>
+    <group>dcsync,attack.credential_access,</group>
+  </rule>
+
+  <!-- An SPN added to a user account makes that user kerberoastable
+       ("targeted Kerberoasting"). SPNs on computer accounts are normal. -->
+  <rule id="100140" level="12">
+    <if_sid>60229</if_sid>
+    <field name="win.eventdata.attributeLDAPDisplayName">^servicePrincipalName$</field>
+    <field name="win.eventdata.objectClass">^user$</field>
+    <field name="win.eventdata.operationType">^%%14674$</field>
+    <description>SPN $(win.eventdata.attributeValue) added to user $(win.eventdata.objectDN) by $(win.eventdata.subjectUserName)</description>
+    <mitre>
+      <id>T1558.003</id>
+    </mitre>
+    <group>kerberoasting,attack.credential_access,</group>
+  </rule>
+
+  <!-- Password spraying: failed logons for 5 different users from one address
+       in 2 minutes. The built-in rules 60204/60205 count failures from one
+       address without looking at the user, so they cannot tell a spray from one
+       person mistyping a password, and they only fire at 8 failures.
+       Two rules because Wazuh routes the two failure events differently:
+       NTLM/interactive failures (4625) end at 60122, Kerberos pre-auth
+       failures (4771) stop at 60104. A rule under 60104 never sees 4625. -->
+  <rule id="100160" level="12" frequency="5" timeframe="120">
+    <if_matched_sid>60122</if_matched_sid>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <different_field>win.eventdata.targetUserName</different_field>
+    <description>Possible password spraying (NTLM): failed logons for several users from $(win.eventdata.ipAddress)</description>
+    <mitre>
+      <id>T1110.003</id>
+    </mitre>
+    <group>password_spraying,attack.credential_access,</group>
+  </rule>
+
+  <rule id="100161" level="12" frequency="5" timeframe="120">
+    <if_matched_sid>60104</if_matched_sid>
+    <field name="win.system.eventID">^4771$</field>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <different_field>win.eventdata.targetUserName</different_field>
+    <description>Possible password spraying (Kerberos): pre-authentication failures for several users from $(win.eventdata.ipAddress)</description>
+    <mitre>
+      <id>T1110.003</id>
+    </mitre>
+    <group>password_spraying,attack.credential_access,</group>
+  </rule>
+
+  <!-- Logon type 9 (NewCredentials) through seclogo: what Mimikatz
+       sekurlsa::pth and Rubeus produce. runas /netonly creates the same event,
+       so admins using it are the expected false positives. -->
+  <rule id="100170" level="10">
+    <if_sid>60106, 67022</if_sid>
+    <field name="win.system.eventID">^4624$</field>
+    <field name="win.eventdata.logonType">^9$</field>
+    <field name="win.eventdata.logonProcessName" type="pcre2">(?i)^seclogo\s*$</field>
+    <field name="win.eventdata.authenticationPackageName">^Negotiate$</field>
+    <description>Possible pass-the-hash: NewCredentials logon (type 9) by $(win.eventdata.subjectUserName), outbound as $(win.eventdata.targetOutboundDomainName)\$(win.eventdata.targetOutboundUserName)</description>
+    <mitre>
+      <id>T1550.002</id>
+    </mitre>
+    <group>pass_the_hash,attack.lateral_movement,</group>
+  </rule>
+
+</group>
